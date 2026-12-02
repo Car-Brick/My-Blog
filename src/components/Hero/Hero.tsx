@@ -6,6 +6,7 @@ import TypewriterText from "./TypewriterText";
 import HeroButton from "./HeroButton";
 import MouseGlow from "@/components/atmosphere/MouseGlow";
 import AuroraBackground from "@/components/atmosphere/AuroraBackground";
+import SiteStats from "./SiteStats";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -186,6 +187,10 @@ export default function Hero() {
               <HeroButton href="/blog" variant="secondary">
                 阅读博客
               </HeroButton>
+            </motion.div>
+
+            <motion.div variants={leftItemVariants} className="mt-8">
+              <SiteStats />
             </motion.div>
           </motion.div>
 

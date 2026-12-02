@@ -2,6 +2,17 @@
 
 个人技术博客，深色科技风，Vercel / Linear / Apple 风格。
 
+## 首页浏览量与点赞
+
+首页统计使用 Upstash Redis 保存全站数据。在 Upstash 创建 Redis 数据库后，将连接信息配置到 `.env.local` 和 Vercel 项目环境变量中：
+
+```bash
+UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-token
+```
+
+浏览量按浏览器访客 Cookie 在 24 小时内去重；点赞状态保存在当前浏览器中，支持点赞和取消点赞。未配置 Redis 时，页面仍可正常展示，浏览量显示为 0，点赞请求不会写入。
+
 ## Tech Stack
 
 | 类别 | 技术 |
