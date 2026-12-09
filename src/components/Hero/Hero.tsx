@@ -6,7 +6,9 @@ import TypewriterText from "./TypewriterText";
 import HeroButton from "./HeroButton";
 import MouseGlow from "@/components/atmosphere/MouseGlow";
 import AuroraBackground from "@/components/atmosphere/AuroraBackground";
-import SiteStats from "./SiteStats";
+import HomeBento from "./HomeBento";
+import type { PostMeta } from "@/lib/posts";
+import type { ProjectGroupMeta } from "@/lib/projects";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -31,9 +33,15 @@ const leftItemVariants = {
   },
 };
 
-export default function Hero() {
+export default function Hero({
+  posts,
+  projects,
+}: {
+  posts: PostMeta[];
+  projects: ProjectGroupMeta[];
+}) {
   return (
-    <section className="relative h-screen w-full flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-screen w-full overflow-hidden">
       {/* Layer 0: Deep gradient background */}
       <div
         className="absolute inset-0"
@@ -137,134 +145,7 @@ export default function Hero() {
         }}
       />
 
-      {/* Layer 10: Content */}
-      <motion.div
-        className="relative z-20 w-full max-w-5xl mx-auto px-6 md:px-10"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <div className="flex items-center justify-between gap-8 md:gap-16">
-          {/* ── Left Column: Info ── */}
-          <motion.div className="flex flex-col items-start flex-1">
-            {/* Thin accent line */}
-            <motion.div
-              variants={leftItemVariants}
-              className="w-10 h-px mb-8"
-              style={{
-                background:
-                  "linear-gradient(90deg, rgba(140,165,255,0.25), transparent)",
-              }}
-            />
-
-            {/* Subtitle */}
-            <motion.p
-              variants={leftItemVariants}
-              className="text-xl sm:text-2xl lg:text-3xl text-white/30 font-light tracking-[0.12em]"
-            >
-              后端 / AI / 分布式系统工程师
-            </motion.p>
-
-            {/* Typewriter with terminal prompt */}
-            <motion.div
-              variants={leftItemVariants}
-              className="mt-6 h-9 flex items-center"
-            >
-              <p className="text-base sm:text-lg lg:text-xl text-white/50 font-mono tracking-wide flex items-baseline gap-1">
-                <span className="text-white/25">$</span>
-                <TypewriterText />
-              </p>
-            </motion.div>
-
-            {/* Buttons */}
-            <motion.div
-              variants={leftItemVariants}
-              className="flex flex-wrap items-center gap-5 mt-12"
-            >
-              <HeroButton href="/projects" variant="primary">
-                查看项目
-              </HeroButton>
-              <HeroButton href="/blog" variant="secondary">
-                阅读博客
-              </HeroButton>
-            </motion.div>
-
-            <motion.div variants={leftItemVariants} className="mt-8">
-              <SiteStats />
-            </motion.div>
-          </motion.div>
-
-          {/* ── Right Column: 车专 — Diagonal ── */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.8, delay: 0.6, ease: "easeOut" }}
-            className="hidden md:block relative shrink-0 select-none"
-            style={{
-              width: "clamp(14rem, 24vw, 22rem)",
-              height: "clamp(18rem, 34vw, 30rem)",
-            }}
-          >
-            {/* 车 — upper-right */}
-            <motion.span
-              className="absolute leading-none select-none"
-              style={{
-                top: 0,
-                right: 0,
-                fontSize: "clamp(5rem, 11vw, 11rem)",
-                fontFamily: "'Zhi Mang Xing', cursive",
-                color: "rgba(160, 180, 255, 0.25)",
-                textShadow: "0 0 80px rgba(99, 102, 241, 0.08)",
-              }}
-              animate={{ opacity: [0.8, 1, 0.8] }}
-              transition={{
-                duration: 6,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 0,
-              }}
-            >
-              车
-            </motion.span>
-
-            {/* 专 — lower-left */}
-            <motion.span
-              className="absolute leading-none select-none"
-              style={{
-                bottom: 0,
-                left: 0,
-                fontSize: "clamp(5rem, 11vw, 11rem)",
-                fontFamily: "'Zhi Mang Xing', cursive",
-                color: "rgba(160, 180, 255, 0.18)",
-                textShadow: "0 0 80px rgba(99, 102, 241, 0.06)",
-              }}
-              animate={{ opacity: [0.6, 0.9, 0.6] }}
-              transition={{
-                duration: 6,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 1.5,
-              }}
-            >
-              专
-            </motion.span>
-          </motion.div>
-        </div>
-
-        {/* ── Scroll indicator ── */}
-        <motion.div
-          variants={leftItemVariants}
-          className="absolute -bottom-24 left-6 md:left-10"
-        >
-          <motion.div
-            className="w-5 h-8 rounded-full border border-white/[0.08] flex items-start justify-center p-1"
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <motion.div className="w-1 h-1.5 rounded-full bg-white/20" />
-          </motion.div>
-        </motion.div>
-      </motion.div>
+      <HomeBento posts={posts} projects={projects} />
     </section>
   );
 }
