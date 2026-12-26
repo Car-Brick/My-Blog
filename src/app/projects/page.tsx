@@ -10,7 +10,7 @@ export default function ProjectsPage() {
 
   return (
     <ProjectsAtmosphere>
-      <PageShell title="项目" titleEn="Projects">
+      <PageShell theme="projects" title="项目" titleEn="Projects">
         {groups.length === 0 ? (
           <p className="text-white/35 text-sm">
             暂无项目。在{" "}
@@ -25,22 +25,22 @@ export default function ProjectsPage() {
               <Link
                 key={group.slug}
                 href={`/projects/${group.slug}`}
-                className="group block border border-white/[0.06] rounded-xl p-6 hover:border-white/[0.14] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(139,92,246,0.04)] transition-all duration-300"
+                className="group block border border-white/10 bg-surface/75 rounded-2xl p-6 hover:border-accent/35 hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(139,92,246,0.04)] transition-[translate,border-color,box-shadow] duration-300"
               >
-                <h3 className="text-white/80 font-semibold text-sm group-hover:text-white/95 transition-colors duration-300">
+                <h2 className="text-white/95 font-semibold text-lg group-hover:text-accent transition-colors duration-300">
                   {group.title}
-                </h3>
+                </h2>
                 {group.tags && (
-                  <p className="mt-1 text-[11px] text-white/25 font-mono tracking-wide">
+                  <p className="mt-1 text-xs text-accent font-mono tracking-wide">
                     {group.tags}
                   </p>
                 )}
                 {group.summary && (
-                  <p className="mt-3 text-white/42 text-sm leading-relaxed">
+                  <p className="mt-3 text-secondary text-[15px] leading-7">
                     {group.summary}
                   </p>
                 )}
-                <p className="mt-3 text-[11px] text-white/20">
+                <p className="mt-3 text-xs text-muted">
                   {group.articleCount} 篇文章
                 </p>
               </Link>

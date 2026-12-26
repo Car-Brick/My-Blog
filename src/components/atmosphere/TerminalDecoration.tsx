@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const LOG_LINES = [
   "[INFO]  System boot sequence completed",
@@ -17,10 +17,12 @@ const LOG_LINES = [
 ];
 
 export default function TerminalDecoration() {
+  const reduced = useReducedMotion();
   const [lines, setLines] = useState<string[]>(LOG_LINES.slice(0, 6));
   const [key, setKey] = useState(0);
 
   useEffect(() => {
+    if (reduced) return;
     const interval = setInterval(() => {
       setLines((prev) => {
         const next = [...prev.slice(1), LOG_LINES[Math.floor(Math.random() * LOG_LINES.length)]];
@@ -29,11 +31,12 @@ export default function TerminalDecoration() {
       setKey((k) => k + 1);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [reduced]);
 
   return (
     <div
-      className="fixed bottom-6 right-6 pointer-events-none select-none"
+      aria-hidden
+      className="hidden xl:block motion-reduce:hidden fixed bottom-6 right-6 pointer-events-none select-none"
       style={{ zIndex: 5 }}
     >
       <AnimatePresence mode="popLayout">

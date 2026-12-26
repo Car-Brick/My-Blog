@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import SearchDialog from "./SearchDialog";
+import { useCallback, useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +19,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
   const lastScrollY = useRef(0);
 
   // ── Scroll detection ──────────────────────────────────────────
@@ -38,15 +40,16 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // ── Lock body scroll when mobile menu is open ──────────────────
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!mobileOpen) return;
+    const closeMenu = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeMenu);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", closeMenu);
     };
   }, [mobileOpen]);
 
@@ -66,53 +69,45 @@ export default function Navbar() {
       {/* ── Navbar ──────────────────────────────────────────────── */}
       <header
         className={[
-          "fixed top-0 inset-x-0 z-50 flex items-center transition-all duration-300",
-          hidden ? "-translate-y-full" : "translate-y-0",
+          "fixed top-0 inset-x-0 z-50 flex h-[var(--nav-height)] items-center transition-transform duration-300 focus-within:translate-y-0",
+          hidden && !mobileOpen ? "-translate-y-full" : "translate-y-0",
           scrolled
             ? "bg-[#08080d]/75 backdrop-blur-xl border-b border-white/[0.06]"
             : "bg-[#08080d]/25 backdrop-blur-[3px] border-b border-white/[0.02]",
         ].join(" ")}
-        style={{ height: "80px" }}
       >
-        {/* Logo — pinned to left edge */}
-          <Link
-            href="/"
-            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-3 hover:opacity-80 transition-opacity duration-300 z-10"
-          >
+        <nav className="site-width flex items-center justify-between" aria-label="主导航">
+          <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-80">
             <Image
               src="/logo.jpg"
-              alt="Logo"
-              width={80}
-              height={80}
-              className="shrink-0"
+              alt=""
+              priority
+              width={46}
+              height={46}
+              className="size-11 rounded-full object-cover invert mix-blend-screen"
             />
-            <span className="text-sm font-semibold tracking-widest text-white/60">
-              车 专
-            </span>
+            <span className="text-lg font-semibold tracking-[0.18em]">车专</span>
           </Link>
-
-        <nav className="w-full max-w-5xl mx-auto px-6 flex items-center justify-end">
-
-          {/* Desktop links */}
-          <ul className="hidden md:flex items-center gap-0.5">
+          <ul className="ml-auto hidden md:flex items-center gap-8">
             {NAV_ITEMS.map(({ label, href }) => {
               const active = isActive(href);
               return (
                 <li key={href}>
                   <Link
                     href={href}
+                    aria-current={active ? "page" : undefined}
                     className={[
-                      "relative inline-flex items-center px-3.5 py-1.5 text-[13px] font-medium rounded-md transition-all duration-300",
+                      "relative inline-flex items-center py-2 text-sm font-medium transition-colors duration-200",
                       active
                         ? "text-white/90"
-                        : "text-white/45 hover:text-white/75",
+                        : "text-secondary hover:text-white",
                     ].join(" ")}
                   >
                     {label}
                     {active && (
                       <motion.span
                         layoutId="nav-active-dot"
-                        className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-white/50"
+                        className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-accent"
                         transition={{
                           type: "spring",
                           stiffness: 500,
@@ -126,11 +121,12 @@ export default function Navbar() {
             })}
           </ul>
 
-          {/* Hamburger — mobile only */}
+          <SearchDialog onOpen={closeMobile} />
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden relative z-60 w-8 h-8 flex flex-col items-center justify-center gap-[5px]"
-            aria-label="Toggle menu"
+            className="md:hidden relative z-60 -mr-2 size-11 flex flex-col items-center justify-center gap-[5px]"
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? "关闭导航" : "打开导航"}
           >
             <motion.span
               animate={
@@ -165,7 +161,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 md:hidden"
+            className="fixed inset-0 z-40 overscroll-contain md:hidden"
           >
             {/* Backdrop */}
             <div
@@ -196,7 +192,7 @@ export default function Navbar() {
                         "text-xl font-medium tracking-tight py-2 transition-colors duration-300",
                         active
                           ? "text-white"
-                          : "text-white/45 hover:text-white/80",
+                          : "text-secondary hover:text-white",
                       ].join(" ")}
                     >
                       {label}

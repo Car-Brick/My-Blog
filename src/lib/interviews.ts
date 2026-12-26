@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { normalizeDate, type MarkdownDate } from "./reading";
 
 const interviewsDirectory = path.join(process.cwd(), "content/interview");
 
@@ -19,13 +20,13 @@ export interface Interview extends InterviewMeta {
 interface Frontmatter {
   company?: string;
   role?: string;
-  date?: string;
+  date?: MarkdownDate;
   outcome?: string;
 }
 
-/** Convert a filename to a URL-safe slug (ASCII-only, no spaces). */
+/** Convert a filename to a URL-safe slug (preserve existing ASCII slugs). */
 function toUrlSlug(filename: string): string {
-  return filename
+  const legacy = filename
     .replace(/\.md$/, "")
     .replace(/[\u3000-\u303f\uff00-\uffef]/g, "-") // CJK punctuation → hyphen
     .replace(/[\u4e00-\u9fff]+/g, "")               // remove Chinese characters
@@ -33,7 +34,8 @@ function toUrlSlug(filename: string): string {
     .trim()
     .replace(/\s+/g, "-")                           // spaces → hyphens
     .replace(/-+/g, "-")                            // collapse hyphens
-    .replace(/^-|-$/g, "");                         // trim leading/trailing
+    .replace(/^-|-$/g, "");
+  return legacy || filename.slice(0, -3).trim().replace(/\s+/g, "-");                         // trim leading/trailing
 }
 
 /** Build a lookup from URL-safe slug → filesystem filename. */
@@ -66,7 +68,7 @@ export function getAllInterviews(): InterviewMeta[] {
         slug,
         company: fm.company ?? slug,
         role: fm.role ?? "",
-        date: fm.date ?? "",
+        date: normalizeDate(fm.date),
         outcome: fm.outcome ?? "",
       };
     })
@@ -93,7 +95,7 @@ export function getInterviewBySlug(slug: string): Interview | null {
       slug,
       company: fm.company ?? slug,
       role: fm.role ?? "",
-      date: fm.date ?? "",
+      date: normalizeDate(fm.date),
       outcome: fm.outcome ?? "",
       content,
     };

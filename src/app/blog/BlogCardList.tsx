@@ -1,71 +1,35 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { motion, type Variants } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import type { PostMeta } from "@/lib/posts";
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.15 },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.7,
-      ease: [0.25, 0.46, 0.45, 0.94] as const,
-    },
-  },
-};
-
 export default function BlogCardList({ posts }: { posts: PostMeta[] }) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
   return (
-    <motion.div
-      className="space-y-10"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      {posts.map((post, i) => (
-        <motion.article
-          key={post.slug}
-          variants={itemVariants}
-          onHoverStart={() => setHoveredIndex(i)}
-          onHoverEnd={() => setHoveredIndex(null)}
-          animate={{
-            opacity:
-              hoveredIndex === null
-                ? 1
-                : hoveredIndex === i
-                  ? 1
-                  : 0.3,
-          }}
-          transition={{ duration: 0.35 }}
-        >
-          <Link href={`/blog/${post.slug}`} className="group block">
-            <time className="text-xs text-white/25 font-mono tracking-wide">
-              {post.date}
-            </time>
-            <h3 className="mt-1.5 text-white/80 font-medium group-hover:text-white/95 transition-colors duration-300">
-              {post.title}
-            </h3>
-            {post.summary && (
-              <p className="mt-2 text-white/42 text-sm leading-relaxed max-w-2xl">
-                {post.summary}
-              </p>
-            )}
+    <div className="writing-list divide-y divide-white/10 border-y border-white/10">
+      {posts.map((post) => (
+        <article key={post.slug} className="relative transition-opacity duration-200">
+          <Link
+            href={`/blog/${post.slug}`}
+            className="group grid items-baseline gap-2 pt-7 pb-3 md:grid-cols-[9rem_minmax(0,1fr)_auto]"
+          >
+            <time dateTime={post.date} className="font-mono text-sm text-muted">{post.date}</time>
+            <div>
+              <h2 className="text-xl font-semibold transition-colors group-hover:text-accent">
+                {post.title}
+              </h2>
+              {post.summary && (
+                <p className="mt-2 max-w-2xl text-[15px] leading-7 text-secondary">{post.summary}</p>
+              )}
+            </div>
+            <ArrowUpRight className="hidden size-5 text-muted group-hover:text-accent md:block" aria-hidden />
           </Link>
-        </motion.article>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-6 text-[13px] text-muted md:pl-[9.5rem]">
+            {post.tags.map((tag) => (
+              <Link key={tag} className="text-accent hover:underline" href={{ pathname: "/blog", query: { tag } }}>#{tag}</Link>
+            ))}
+            {post.minutes > 0 && <span>约 {post.minutes} 分钟</span>}
+          </div>
+        </article>
       ))}
-    </motion.div>
+    </div>
   );
 }

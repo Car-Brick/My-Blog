@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useCallback } from "react";
 
 interface Particle {
@@ -23,7 +24,6 @@ interface FlowLine {
 
 const BASE_COUNT = 160;
 const MIN_RADIUS_RATIO = 0.4; // keep particles out of central 40%
-const CONNECTION_DISTANCE_FAR = 80;
 const CONNECTION_DISTANCE_NEAR = 200;
 const MOUSE_RADIUS = 250;
 const MOUSE_FORCE = 0.04;
@@ -163,7 +163,9 @@ export default function ParticleBackground() {
     flowLinesRef.current = lines;
   }, []);
 
+  const reduced = useReducedMotion();
   useEffect(() => {
+    if (reduced) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -381,12 +383,12 @@ export default function ParticleBackground() {
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseleave", onMouseLeave);
     };
-  }, [initParticles, initFlowLines]);
+  }, [initParticles, initFlowLines, reduced]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none"
+      className="fixed inset-0 pointer-events-none motion-reduce:hidden"
       style={{ zIndex: 0 }}
     />
   );

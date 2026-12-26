@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useReducedMotion } from "framer-motion";
 
 const ROLES = [
   "高并发系统",
@@ -14,11 +15,13 @@ const PAUSE_AFTER_TYPE = 2500;
 const PAUSE_AFTER_DELETE = 500;
 
 export default function TypewriterText() {
+  const reduced = useReducedMotion();
   const [displayText, setDisplayText] = useState("");
   const [roleIndex, setRoleIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
+    if (reduced) return;
     const currentRole = ROLES[roleIndex];
 
     if (!isDeleting && displayText === currentRole) {
@@ -44,11 +47,11 @@ export default function TypewriterText() {
     }, speed);
 
     return () => clearTimeout(timeout);
-  }, [displayText, roleIndex, isDeleting]);
+  }, [displayText, roleIndex, isDeleting, reduced]);
 
   return (
     <span className="inline-flex items-center">
-      <span className="text-white/80">{displayText}</span>
+      <span className="text-white/80">{reduced ? ROLES[0] : displayText}</span>
       <span className="cursor-blink ml-0.5 inline-block w-[2px] h-[1.1em] bg-white/70 align-middle" />
     </span>
   );

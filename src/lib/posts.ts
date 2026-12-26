@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { normalizeDate, parseTags, readingStats, type MarkdownDate } from "./reading";
 
 const postsDirectory = path.join(process.cwd(), "content/blog");
 
@@ -9,6 +10,9 @@ export interface PostMeta {
   title: string;
   date: string;
   summary: string;
+  category: string;
+  tags: string[];
+  minutes: number;
 }
 
 export interface Post extends PostMeta {
@@ -17,89 +21,68 @@ export interface Post extends PostMeta {
 
 interface Frontmatter {
   title?: string;
-  date?: string | Date;
+  date?: MarkdownDate;
   summary?: string;
-}
-
-function normalizeDate(value?: string | Date): string {
-  if (!value) return "";
-  if (value instanceof Date) {
-    return value.toISOString().slice(0, 10);
-  }
-  return value;
+  category?: string;
+  tags?: string | string[];
 }
 
 function toUrlSlug(filename: string): string {
-  return filename
-    .replace(/\.md$/, "")
+  const stem = filename.replace(/\.md$/, "");
+  const legacy = stem
     .replace(/[\u3000-\u303f\uff00-\uffef]/g, "-")
-    .replace(/[\u4e00-\u9fff]+/g, "")
     .replace(/[^a-zA-Z0-9\s-]/g, "")
     .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
+    .replace(/[\s-]+/g, "-")
     .replace(/^-|-$/g, "");
+  return legacy || stem.trim().replace(/\s+/g, "-");
 }
 
-function buildSlugMap(): Map<string, string> {
-  if (!fs.existsSync(postsDirectory)) return new Map();
+function buildSlugMap() {
   const map = new Map<string, string>();
-  for (const f of fs.readdirSync(postsDirectory)) {
-    if (f.endsWith(".md")) map.set(toUrlSlug(f), f);
+  if (!fs.existsSync(postsDirectory)) return map;
+  for (const filename of fs.readdirSync(postsDirectory)) {
+    if (!filename.endsWith(".md")) continue;
+    let slug = toUrlSlug(filename);
+    if (map.has(slug)) slug = filename.slice(0, -3);
+    map.set(slug, filename);
   }
   return map;
 }
 
-/** Return all posts sorted by date descending (metadata only, no content). */
-export function getAllPosts(): PostMeta[] {
-  if (!fs.existsSync(postsDirectory)) return [];
-
-  const filenames = fs.readdirSync(postsDirectory);
-
-  return filenames
-    .filter((f) => f.endsWith(".md"))
-    .map((filename) => {
-      const slug = toUrlSlug(filename);
-      const filePath = path.join(postsDirectory, filename);
-      const raw = fs.readFileSync(filePath, "utf-8");
-      const { data } = matter(raw);
-      const fm = data as Frontmatter;
-
-      return {
-        slug,
-        title: fm.title ?? slug,
-        date: normalizeDate(fm.date),
-        summary: fm.summary ?? "",
-      };
-    })
-    .sort((a, b) => {
-      if (!a.date) return 1;
-      if (!b.date) return -1;
-      return a.date > b.date ? -1 : 1;
-    });
+function readPost(slug: string, filename: string): Post {
+  const raw = fs.readFileSync(path.join(postsDirectory, filename), "utf-8");
+  const { data, content } = matter(raw);
+  const fm = data as Frontmatter;
+  return {
+    slug,
+    title: fm.title ?? slug,
+    date: normalizeDate(fm.date),
+    summary: fm.summary ?? "",
+    category: fm.category?.trim() || "未分类",
+    tags: parseTags(fm.tags),
+    minutes: readingStats(content).minutes,
+    content,
+  };
 }
 
-/** Return a single post with full content, or null if not found. */
+export function getPostsWithContent(): Post[] {
+  return Array.from(buildSlugMap(), ([slug, filename]) => readPost(slug, filename))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function getAllPosts(): PostMeta[] {
+  return getPostsWithContent().map((post) => ({
+    title: post.title, date: post.date, slug: post.slug, summary: post.summary,
+    tags: post.tags, category: post.category, minutes: post.minutes,
+  }));
+}
+
 export function getPostBySlug(slug: string): Post | null {
-  const slugMap = buildSlugMap();
-  const filename = slugMap.get(slug);
+  const filename = buildSlugMap().get(slug);
   if (!filename) return null;
-  const filePath = path.join(postsDirectory, filename);
-
-  if (!fs.existsSync(filePath)) return null;
-
   try {
-    const raw = fs.readFileSync(filePath, "utf-8");
-    const { data, content } = matter(raw);
-    const fm = data as Frontmatter;
-
-    return {
-      slug,
-      title: fm.title ?? slug,
-      date: normalizeDate(fm.date),
-      summary: fm.summary ?? "",
-      content,
-    };
+    return readPost(slug, filename);
   } catch {
     return null;
   }

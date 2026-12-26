@@ -1,42 +1,56 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { useReducedMotion } from "framer-motion";
 
-const LERP = 0.05;
+const OFFSCREEN = { x: -1000, y: -1000 };
 
 export default function useMouseGlow() {
-  const [pos, setPos] = useState({ x: -1000, y: -1000 });
-  const targetRef = useRef({ x: -1000, y: -1000 });
-  const smoothRef = useRef({ x: -1000, y: -1000 });
-  const rafRef = useRef<number>(0);
+  const reduced = useReducedMotion();
+  const [position, setPosition] = useState(OFFSCREEN);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      targetRef.current = { x: e.clientX, y: e.clientY };
-    };
-    const onLeave = () => {
-      targetRef.current = { x: -1000, y: -1000 };
-    };
+    if (reduced || !window.matchMedia("(pointer: fine)").matches) return;
+    let frame = 0;
+    let target = OFFSCREEN;
+    let current = OFFSCREEN;
+
+    function tick() {
+      const dx = target.x - current.x;
+      const dy = target.y - current.y;
+      if (Math.abs(dx) + Math.abs(dy) < 0.5) {
+        frame = 0;
+        return;
+      }
+      current = { x: current.x + dx * 0.1, y: current.y + dy * 0.1 };
+      setPosition(current);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function onMove(event: MouseEvent) {
+      target = { x: event.clientX, y: event.clientY };
+      if (current === OFFSCREEN) {
+        current = target;
+        setPosition(current);
+      }
+      if (!frame) frame = requestAnimationFrame(tick);
+    }
+
+    function onLeave() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      current = OFFSCREEN;
+      setPosition(OFFSCREEN);
+    }
 
     window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseleave", onLeave);
-
-    const tick = () => {
-      const t = targetRef.current;
-      const s = smoothRef.current;
-      s.x += (t.x - s.x) * LERP;
-      s.y += (t.y - s.y) * LERP;
-      setPos({ x: s.x, y: s.y });
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-
+    document.addEventListener("mouseleave", onLeave);
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      cancelAnimationFrame(frame);
       window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("mouseleave", onLeave);
     };
-  }, []);
+  }, [reduced]);
 
-  return pos;
+  return reduced ? OFFSCREEN : position;
 }

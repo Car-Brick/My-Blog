@@ -1,6 +1,19 @@
 ---
 title: 关于
 titleEn: About
+name: 车专
+education: 山西大学 · 软件工程本科 · 2024 — 2028
+learning: [AI Agent, RAG, 会话记忆, 分布式系统]
+timeline:
+  - year: 2026
+    title: 从后端服务到 AI 智能体
+    detail: 围绕知识库问答，研究文档切块、检索路由、会话记忆和工具调用。
+  - year: 2025
+    title: 走进 Java 后端
+    detail: 从 Java Web 和 MySQL 起步，在项目中学习 Redis、JVM、并发编程与 Spring Cloud。
+  - year: 2024
+    title: 在山西大学开始编程
+    detail: 从 C 和 C++ 开始，加入学院算法队和校计算机与网络技术协会技术部。
 ---
 我叫车专，是一名就读于山西大学软件工程专业的大二学生，拥有扎实的专业基础和丰富的项目经验，致力于在软件开发领域不断探索与成长，以下是我在教育背景、专业技能以及项目经历等方面的具体情况：
 
@@ -47,12 +60,3 @@ titleEn: About
     
     - **消息中间件** ：熟练使用消息中间件 RabbitMQ和RocketMQ，能够利用消息队列实现异步任务处理，并深刻理解延退队列等知识，优化系统的架构与性能。
     - **Linux 开发环境及其他工具** ：熟悉 Linux 开发环境，熟练使用 Git、Maven、IDEA、Docker 等开发工具，具备前后端项目独立部署经验，能够高效地进行项目的开发、测试与部署。
-
-
-
-
-
-
-
-
-

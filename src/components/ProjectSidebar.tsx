@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { ProjectArticleMeta } from "@/lib/projects";
 
 interface Props {
@@ -11,68 +12,46 @@ interface Props {
   articles: ProjectArticleMeta[];
 }
 
-export default function ProjectSidebar({
-  projectSlug,
-  projectTitle,
-  articles,
-}: Props) {
+export default function ProjectSidebar({ projectSlug, projectTitle, articles }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
-  const segments = pathname.split("/").filter(Boolean);
-  // segments: ["projects", "project-slug"] or ["projects", "project-slug", "article-slug"]
-  const currentArticleSlug =
-    segments.length > 2 ? segments[2] : articles[0]?.slug;
+  const slug = pathname.split("/")[3];
+  const current = slug ? decodeURIComponent(slug) : articles[0]?.slug;
+  const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const links = (
+    <nav aria-label="项目文章" className="mt-3 space-y-1">
+      {articles.map((article, index) => (
+        <Link
+          key={article.slug}
+          href={index === 0 ? `/projects/${projectSlug}` : `/projects/${projectSlug}/${article.slug}`}
+          aria-current={article.slug === current ? "page" : undefined}
+          className="block rounded-lg px-3 py-2.5 text-sm leading-6 text-secondary transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
+        >
+          {article.title}
+        </Link>
+      ))}
+    </nav>
+  );
 
   return (
-    <aside
-      className={`sticky top-20 shrink-0 transition-all duration-300 border-r border-white/[0.06] bg-[#08080d]/80 backdrop-blur-sm self-start ${
-        collapsed ? "w-10" : "w-64"
-      }`}
-    >
-      {/* Toggle button */}
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className={`flex items-center gap-2 w-full text-xs text-white/30 hover:text-white/60 transition-colors duration-200 ${
-          collapsed ? "justify-center py-4 px-0" : "justify-between py-4 px-4"
-        }`}
-      >
-        {collapsed ? (
-          <span>▶</span>
-        ) : (
-          <>
-            <span className="truncate text-white/50 font-medium text-[11px] tracking-wide">
-              {projectTitle}
-            </span>
-            <span>◀</span>
-          </>
-        )}
-      </button>
-
-      {/* Article list */}
-      {!collapsed && (
-        <nav className="px-3 pb-6">
-          {articles.map((article) => {
-            const isFirst = articles.length > 0 && article.slug === articles[0].slug;
-            const href = isFirst
-              ? `/projects/${projectSlug}`
-              : `/projects/${projectSlug}/${article.slug}`;
-
-            return (
-              <Link
-                key={article.slug}
-                href={href}
-                className={`block px-3 py-2 rounded-md text-sm transition-all duration-200 truncate ${
-                  article.slug === currentArticleSlug
-                    ? "text-white/90 bg-white/[0.06] font-medium"
-                    : "text-white/40 hover:text-white/70 hover:bg-white/[0.03]"
-                }`}
-              >
-                {article.title}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
-    </aside>
+    <>
+      <details key={pathname} className="rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm lg:hidden">
+        <summary className="cursor-pointer">{projectTitle} · 项目文章</summary>
+        {links}
+      </details>
+      <aside className={`sticky top-28 hidden max-h-[calc(100dvh-9rem)] shrink-0 self-start overflow-y-auto lg:block ${collapsed ? "w-10" : "w-56"}`}>
+        <button
+          type="button"
+          aria-label={collapsed ? "展开项目文章" : "收起项目文章"}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed(!collapsed)}
+          className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-sm font-medium text-body hover:text-white"
+        >
+          {!collapsed && projectTitle}
+          <Toggle className="size-4 shrink-0" aria-hidden />
+        </button>
+        {!collapsed && links}
+      </aside>
+    </>
   );
 }

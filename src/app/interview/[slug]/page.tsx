@@ -1,8 +1,5 @@
-import Link from "next/link";
+import Article from "@/components/Article";
 import { notFound } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeHighlight from "rehype-highlight";
 import { getInterviewBySlug, getAllInterviews } from "@/lib/interviews";
 
 interface Props {
@@ -14,7 +11,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
+  const slug = decodeURIComponent((await params).slug);
   const interview = getInterviewBySlug(slug);
   if (!interview) return { title: "Not Found" };
   return {
@@ -23,64 +20,29 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function InterviewDetailPage({ params }: Props) {
-  const { slug } = await params;
+  const slug = decodeURIComponent((await params).slug);
   const entry = getInterviewBySlug(slug);
 
   if (!entry) notFound();
 
+  const entries = getAllInterviews();
+  const index = entries.findIndex((item) => item.slug === slug);
+  function link(position: number) {
+    const item = entries[position];
+    if (item) return { title: item.company, href: `/interview/${item.slug}` };
+  }
+
   return (
-    <main className="min-h-screen pt-20 pb-32">
-      <article className="max-w-3xl mx-auto px-6">
-        <Link
-          href="/interview"
-          className="inline-flex items-center gap-1.5 text-xs text-white/35 hover:text-white/60 transition-colors duration-300 mb-10"
-        >
-          <span className="text-white/20">←</span>
-          返回面试列表
-        </Link>
-
-        <header className="mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white/90 leading-tight">
-            {entry.company}
-          </h1>
-          <div className="flex items-center gap-3 mt-3 flex-wrap">
-            <span className="text-sm text-white/50">{entry.role}</span>
-            <span className="text-white/15">·</span>
-            <span className="text-xs text-white/30 font-mono">
-              {entry.date}
-            </span>
-            {entry.outcome && (
-              <>
-                <span className="text-white/15">·</span>
-                <span className="text-[11px] px-1.5 py-0.5 rounded border border-white/[0.06] text-white/40">
-                  {entry.outcome}
-                </span>
-              </>
-            )}
-          </div>
-        </header>
-
-        <div className="border-t border-white/[0.05] mb-12" />
-
-        <div className="prose-custom">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeHighlight]}
-          >
-            {entry.content}
-          </ReactMarkdown>
-        </div>
-
-        <div className="border-t border-white/[0.05] mt-16 mb-8" />
-
-        <Link
-          href="/interview"
-          className="inline-flex items-center gap-1.5 text-xs text-white/35 hover:text-white/60 transition-colors duration-300"
-        >
-          <span className="text-white/20">←</span>
-          返回面试列表
-        </Link>
-      </article>
+    <main className="page-main px-5 sm:px-8">
+      <Article
+        title={entry.company}
+        date={entry.date}
+        details={[entry.role, entry.outcome].filter(Boolean).join(" · ")}
+        content={entry.content}
+        back={{ title: "返回面试列表", href: "/interview" }}
+        previous={link(index - 1)}
+        next={link(index + 1)}
+      />
     </main>
   );
 }

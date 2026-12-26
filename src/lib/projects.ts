@@ -1,6 +1,8 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { cache } from "react";
+import { parseTags } from "./reading";
 
 const projectsDirectory = path.join(process.cwd(), "content/projects");
 
@@ -31,8 +33,12 @@ export interface ProjectArticle extends ProjectArticleMeta {
 
 interface Frontmatter {
   title?: string;
-  tags?: string;
+  tags?: string | string[];
   summary?: string;
+}
+
+function formatTags(tags: Frontmatter["tags"]) {
+  return parseTags(tags).join(" · ");
 }
 
 interface ArticleEntry {
@@ -63,7 +69,7 @@ function segmentToSlug(segment: string): string {
 
 // ── Internal: build project map ───────────────────────
 
-function buildProjectMap(): Map<string, ProjectEntry> {
+const buildProjectMap = cache((): Map<string, ProjectEntry> => {
   const map = new Map<string, ProjectEntry>();
   if (!fs.existsSync(projectsDirectory)) return map;
 
@@ -86,7 +92,7 @@ function buildProjectMap(): Map<string, ProjectEntry> {
         }
       }
 
-      let title = entry.name;
+      const title = entry.name;
       let tags = "";
       let summary = "";
       if (articles.length > 0) {
@@ -94,7 +100,7 @@ function buildProjectMap(): Map<string, ProjectEntry> {
           const raw = fs.readFileSync(articles[0].filePath, "utf-8");
           const { data } = matter(raw);
           const fm = data as Frontmatter;
-          tags = fm.tags ?? "";
+          tags = formatTags(fm.tags);
           summary = fm.summary ?? "";
         } catch { /* keep defaults */ }
       }
@@ -112,7 +118,7 @@ function buildProjectMap(): Map<string, ProjectEntry> {
         const { data } = matter(raw);
         const fm = data as Frontmatter;
         title = fm.title ?? projectSlug;
-        tags = fm.tags ?? "";
+        tags = formatTags(fm.tags);
         summary = fm.summary ?? "";
       } catch { /* keep defaults */ }
 
@@ -127,6 +133,24 @@ function buildProjectMap(): Map<string, ProjectEntry> {
   }
 
   return map;
+});
+
+function readArticleMeta(a: ArticleEntry): ProjectArticleMeta {
+  let title = a.slug;
+  let summary = "";
+  try {
+    const raw = fs.readFileSync(a.filePath, "utf-8");
+    const { data } = matter(raw);
+    const fm = data as Frontmatter;
+    title = fm.title ?? a.slug;
+    summary = fm.summary ?? "";
+  } catch { /* keep defaults */ }
+  return { slug: a.slug, title, summary };
+}
+
+function projectSummary(project: ProjectEntry) {
+  if (project.summary || project.articles.length < 2) return project.summary;
+  return project.articles.slice(0, 2).map((item) => readArticleMeta(item).title).join(" · ");
 }
 
 // ── Public API ─────────────────────────────────────────
@@ -137,7 +161,7 @@ export function getProjectGroups(): ProjectGroupMeta[] {
     slug: p.slug,
     title: p.title,
     tags: p.tags,
-    summary: p.summary,
+    summary: projectSummary(p),
     articleCount: p.articles.length,
   }));
 }
@@ -147,18 +171,7 @@ export function getProjectGroup(slug: string): ProjectGroup | null {
   const entry = map.get(slug);
   if (!entry) return null;
 
-  const articles: ProjectArticleMeta[] = entry.articles.map((a) => {
-    let title = a.slug;
-    let summary = "";
-    try {
-      const raw = fs.readFileSync(a.filePath, "utf-8");
-      const { data } = matter(raw);
-      const fm = data as Frontmatter;
-      title = fm.title ?? a.slug;
-      summary = fm.summary ?? "";
-    } catch { /* keep defaults */ }
-    return { slug: a.slug, title, summary };
-  });
+  const articles = entry.articles.map(readArticleMeta);
 
   return {
     slug: entry.slug,
@@ -189,7 +202,7 @@ export function getProjectArticle(
       slug: article.slug,
       title: fm.title ?? article.slug,
       summary: fm.summary ?? "",
-      tags: fm.tags ?? "",
+      tags: formatTags(fm.tags),
       content,
     };
   } catch {

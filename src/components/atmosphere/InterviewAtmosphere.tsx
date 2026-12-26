@@ -1,8 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import TechGrid from "./TechGrid";
-import TerminalDecoration from "./TerminalDecoration";
 import MouseGlow from "./MouseGlow";
 
 export default function InterviewAtmosphere({ children }: { children: ReactNode }) {
@@ -22,8 +20,6 @@ export default function InterviewAtmosphere({ children }: { children: ReactNode 
             "radial-gradient(ellipse at center, rgba(99,102,241,0.03) 0%, transparent 70%)",
         }}
       />
-      <TechGrid cellSize={48} opacity={0.028} />
-      <TerminalDecoration />
       <MouseGlow />
       <div className="relative z-10">{children}</div>
     </div>

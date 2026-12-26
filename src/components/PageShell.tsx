@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
+const stamps = { about: "我", projects: "研", blog: "记", interview: "录" };
+
 interface PageShellProps {
+  theme: keyof typeof stamps;
   title: string;
   titleEn?: string;
   subtitle?: string;
@@ -8,26 +11,28 @@ interface PageShellProps {
 }
 
 export default function PageShell({
+  theme,
   title,
   titleEn,
   subtitle,
   children,
 }: PageShellProps) {
   return (
-    <main className="min-h-screen pt-20 pb-32">
-      <div className="max-w-5xl mx-auto px-6">
+    <main className="page-main section-page">
+      <div className="site-width">
         {/* Page header — bilingual title */}
-        <header className="mb-20">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white/90">
+        <header className={`ink-header ink-${theme}`}>
+          <h1 className="text-3xl md:text-[42px] font-bold tracking-tight text-white/90">
             {title}
             {titleEn && (
-              <span className="text-white/25 font-light ml-3">
+              <span className="text-muted font-light ml-3 text-[0.7em]">
                 / {titleEn}
               </span>
             )}
+            <span aria-hidden className="title-seal">{stamps[theme]}</span>
           </h1>
           {subtitle && (
-            <p className="mt-5 text-base md:text-lg text-white/40 font-light tracking-wide max-w-xl">
+            <p className="mt-5 text-base md:text-lg text-secondary font-light tracking-wide max-w-xl">
               {subtitle}
             </p>
           )}

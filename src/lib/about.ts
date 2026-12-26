@@ -8,11 +8,10 @@ export interface AboutData {
   title: string;
   titleEn: string;
   content: string;
-}
-
-interface Frontmatter {
-  title?: string;
-  titleEn?: string;
+  name?: string;
+  education?: string;
+  learning?: string[];
+  timeline?: { year: number; title: string; detail: string }[];
 }
 
 export function getAbout(): AboutData | null {
@@ -24,11 +23,15 @@ export function getAbout(): AboutData | null {
   const filePath = path.join(aboutDirectory, filenames[0]);
   const raw = fs.readFileSync(filePath, "utf-8");
   const { data, content } = matter(raw);
-  const fm = data as Frontmatter;
+  const fm = data as Partial<AboutData>;
 
   return {
     title: fm.title ?? "关于",
     titleEn: fm.titleEn ?? "About",
+    name: fm.name,
+    education: fm.education,
+    learning: fm.learning,
+    timeline: fm.timeline,
     content,
   };
 }

@@ -15,14 +15,14 @@ export default async function ProjectLayout({ params, children }: Props) {
   if (!group) notFound();
 
   return (
-    <main className="min-h-screen pt-20 pb-32">
-      <div className="max-w-7xl mx-auto pl-4 pr-6 flex gap-0">
+    <main className="page-main">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 sm:px-8 lg:flex-row lg:gap-10">
         <ProjectSidebar
           projectSlug={group.slug}
           projectTitle={group.title}
           articles={group.articles}
         />
-        <div className="flex-1 min-w-0 pl-8">{children}</div>
+        <div className="min-w-0 flex-1">{children}</div>
       </div>
     </main>
   );

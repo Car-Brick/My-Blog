@@ -84,13 +84,13 @@ export default function SiteStats() {
   }
 
   return (
-    <div className="flex items-center gap-7 text-sm text-white/35 sm:gap-8 sm:text-base">
+    <div className="flex items-center gap-5 text-sm text-muted">
       <div
-        className="flex min-w-16 items-center gap-2.5"
+        className="flex min-w-12 items-center gap-2.5"
         aria-label={`${stats.views} 次浏览`}
         title="浏览量"
       >
-        <Eye className="size-5 text-white/40 sm:size-[22px]" strokeWidth={1.5} />
+        <Eye className="size-[18px]" strokeWidth={1.5} />
         <span className="tabular-nums">
           {isLoading ? "—" : formatCount(stats.views)}
         </span>
@@ -100,7 +100,7 @@ export default function SiteStats() {
         type="button"
         onClick={toggleLike}
         disabled={isLoading || isUpdating}
-        className="group flex min-w-16 cursor-pointer items-center gap-2.5 transition-colors hover:text-rose-300/80 disabled:cursor-default"
+        className="group flex min-h-10 min-w-12 cursor-pointer items-center gap-2.5 transition-colors hover:text-rose-300/80 disabled:cursor-default"
         aria-label={liked ? "取消点赞" : "点赞"}
         aria-pressed={liked}
         title={liked ? "取消点赞" : "点赞"}
@@ -113,10 +113,10 @@ export default function SiteStats() {
           className="flex"
         >
           <Heart
-            className={`size-5 transition-colors sm:size-[22px] ${
+            className={`size-[18px] transition-colors ${
               liked
                 ? "fill-rose-400/80 text-rose-400"
-                : "text-white/35 group-hover:text-rose-300/80"
+                : "text-muted group-hover:text-rose-300/80"
             }`}
             strokeWidth={1.5}
           />
