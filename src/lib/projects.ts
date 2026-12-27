@@ -17,6 +17,7 @@ export interface ProjectGroupMeta {
 }
 
 export interface ProjectArticleMeta {
+  section?: string;
   slug: string;
   title: string;
   summary: string;
@@ -32,6 +33,8 @@ export interface ProjectArticle extends ProjectArticleMeta {
 }
 
 interface Frontmatter {
+  section?: string;
+  order?: number;
   title?: string;
   tags?: string | string[];
   summary?: string;
@@ -42,6 +45,7 @@ function formatTags(tags: Frontmatter["tags"]) {
 }
 
 interface ArticleEntry {
+  meta: Frontmatter;
   slug: string;
   filePath: string;
 }
@@ -67,6 +71,20 @@ function segmentToSlug(segment: string): string {
     .replace(/^-|-$/g, "");
 }
 
+function readEntry(filePath: string): ArticleEntry {
+  const slug = segmentToSlug(path.basename(filePath));
+  try {
+    const { data } = matter(fs.readFileSync(filePath, "utf-8"));
+    return { slug, filePath, meta: data as Frontmatter };
+  } catch {
+    return { slug, filePath, meta: {} };
+  }
+}
+
+function articleOrder(entry: ArticleEntry) {
+  return typeof entry.meta.order === "number" ? entry.meta.order : Number.MAX_SAFE_INTEGER;
+}
+
 // ── Internal: build project map ───────────────────────
 
 const buildProjectMap = cache((): Map<string, ProjectEntry> => {
@@ -81,53 +99,24 @@ const buildProjectMap = cache((): Map<string, ProjectEntry> => {
       const articles: ArticleEntry[] = [];
       const dirPath = path.join(projectsDirectory, entry.name);
 
-      if (fs.existsSync(dirPath)) {
-        for (const f of fs.readdirSync(dirPath)) {
-          if (f.endsWith(".md")) {
-            articles.push({
-              slug: segmentToSlug(f),
-              filePath: path.join(dirPath, f),
-            });
-          }
-        }
+      for (const file of fs.readdirSync(dirPath)) {
+        if (file.endsWith(".md")) articles.push(readEntry(path.join(dirPath, file)));
       }
 
+      articles.sort((a, b) => articleOrder(a) - articleOrder(b));
       const title = entry.name;
-      let tags = "";
-      let summary = "";
-      if (articles.length > 0) {
-        try {
-          const raw = fs.readFileSync(articles[0].filePath, "utf-8");
-          const { data } = matter(raw);
-          const fm = data as Frontmatter;
-          tags = formatTags(fm.tags);
-          summary = fm.summary ?? "";
-        } catch { /* keep defaults */ }
-      }
-
+      const tags = formatTags(articles[0]?.meta.tags);
+      const summary = articles[0]?.meta.summary ?? "";
       map.set(projectSlug, { slug: projectSlug, title, tags, summary, articles });
     } else if (entry.name.endsWith(".md")) {
       const projectSlug = segmentToSlug(entry.name);
-      const filePath = path.join(projectsDirectory, entry.name);
-
-      let title = projectSlug;
-      let tags = "";
-      let summary = "";
-      try {
-        const raw = fs.readFileSync(filePath, "utf-8");
-        const { data } = matter(raw);
-        const fm = data as Frontmatter;
-        title = fm.title ?? projectSlug;
-        tags = formatTags(fm.tags);
-        summary = fm.summary ?? "";
-      } catch { /* keep defaults */ }
-
+      const article = readEntry(path.join(projectsDirectory, entry.name));
       map.set(projectSlug, {
         slug: projectSlug,
-        title,
-        tags,
-        summary,
-        articles: [{ slug: projectSlug, filePath }],
+        title: article.meta.title ?? projectSlug,
+        tags: formatTags(article.meta.tags),
+        summary: article.meta.summary ?? "",
+        articles: [article],
       });
     }
   }
@@ -135,17 +124,13 @@ const buildProjectMap = cache((): Map<string, ProjectEntry> => {
   return map;
 });
 
-function readArticleMeta(a: ArticleEntry): ProjectArticleMeta {
-  let title = a.slug;
-  let summary = "";
-  try {
-    const raw = fs.readFileSync(a.filePath, "utf-8");
-    const { data } = matter(raw);
-    const fm = data as Frontmatter;
-    title = fm.title ?? a.slug;
-    summary = fm.summary ?? "";
-  } catch { /* keep defaults */ }
-  return { slug: a.slug, title, summary };
+function readArticleMeta({ slug, meta }: ArticleEntry): ProjectArticleMeta {
+  return {
+    slug,
+    title: meta.title ?? slug,
+    summary: meta.summary ?? "",
+    section: meta.section,
+  };
 }
 
 function projectSummary(project: ProjectEntry) {
@@ -195,14 +180,10 @@ export function getProjectArticle(
   if (!article) return null;
 
   try {
-    const raw = fs.readFileSync(article.filePath, "utf-8");
-    const { data, content } = matter(raw);
-    const fm = data as Frontmatter;
+    const { content } = matter(fs.readFileSync(article.filePath, "utf-8"));
     return {
-      slug: article.slug,
-      title: fm.title ?? article.slug,
-      summary: fm.summary ?? "",
-      tags: formatTags(fm.tags),
+      ...readArticleMeta(article),
+      tags: formatTags(article.meta.tags),
       content,
     };
   } catch {

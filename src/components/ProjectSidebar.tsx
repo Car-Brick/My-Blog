@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { ProjectArticleMeta } from "@/lib/projects";
 
@@ -21,14 +21,20 @@ export default function ProjectSidebar({ projectSlug, projectTitle, articles }: 
   const links = (
     <nav aria-label="项目文章" className="mt-3 space-y-1">
       {articles.map((article, index) => (
-        <Link
-          key={article.slug}
-          href={index === 0 ? `/projects/${projectSlug}` : `/projects/${projectSlug}/${article.slug}`}
-          aria-current={article.slug === current ? "page" : undefined}
-          className="block rounded-lg px-3 py-2.5 text-sm leading-6 text-secondary transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
-        >
-          {article.title}
-        </Link>
+        <Fragment key={article.slug}>
+          {article.section && article.section !== articles[index - 1]?.section && (
+            <h3 className="mx-3 mt-5 border-t border-white/10 pt-4 text-xs font-medium tracking-wider text-body">
+              {article.section}
+            </h3>
+          )}
+          <Link
+            href={index === 0 ? `/projects/${projectSlug}` : `/projects/${projectSlug}/${article.slug}`}
+            aria-current={article.slug === current ? "page" : undefined}
+            className="block rounded-lg px-3 py-2.5 text-sm leading-6 text-secondary transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
+          >
+            {article.title}
+          </Link>
+        </Fragment>
       ))}
     </nav>
   );
