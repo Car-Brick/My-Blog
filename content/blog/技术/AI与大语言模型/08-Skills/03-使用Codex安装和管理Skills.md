@@ -8,9 +8,6 @@ tags: ["Codex", "Agent Skills"]
 summary: "以 UI UX Pro Max 为例，走一遍安装、检查目录、验证效果，以及后续更新和卸载的过程。"
 ---
 
-> 阿星不是程序员 · [JavaUp 项目实战&技术讲解](https://wx.zsxq.com/group/88888844811422)\
-> 原文《使用Codex安装和管理Skills》发布于 2026年04月07日 10:49。
-
 了解了 Agent Skills 的目录结构后，这一篇进入实操环节——以一个真实的开源Skill为例，演示如何在Codex中完成安装和管理。
 
 我们选用的案例是 **UI UX Pro Max**，这是目前社区里比较受欢迎的一个设计类Skill，非常适合用来演示完整的安装流程。

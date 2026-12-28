@@ -8,9 +8,6 @@ tags: ["MCP", "JSON-RPC"]
 summary: "结合 JSON-RPC 报文和时序图，跟踪客户端从初始化、发现能力到调用工具的消息往来。"
 ---
 
-> 阿星不是程序员 · [JavaUp 项目实战&技术讲解](https://wx.zsxq.com/group/88888844811422)\
-> 原文《深入MCP通信机制》发布于 2026年04月04日 22:08。
-
 在设计一个通信协议时，有很多选择：RESTful API、GraphQL、gRPC、自定义二进制协议......MCP最终选择了JSON-RPC。这个选择背后有什么考量？
 
 先来看看JSON-RPC的几个特点：
