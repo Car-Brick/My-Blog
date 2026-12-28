@@ -10,7 +10,7 @@ interface Section {
   level: number;
 }
 
-export default function ReadingLayout({ children }: { children: ReactNode }) {
+export default function ReadingLayout({ children, singleColumn }: { children: ReactNode; singleColumn?: boolean }) {
   const pathname = usePathname();
   const [focused, setFocused] = useState(false);
   const [resumed, setResumed] = useState(false);
@@ -138,7 +138,7 @@ export default function ReadingLayout({ children }: { children: ReactNode }) {
     drawer.current?.querySelector('[aria-current="location"]')?.scrollIntoView({ block: "center" });
   }
 
-  const showContents = sections.length > 1;
+  const showContents = sections.length > 1 && !singleColumn;
   const links = sections.map(({ id, text, level }) => (
     <a
       key={id}
@@ -152,7 +152,7 @@ export default function ReadingLayout({ children }: { children: ReactNode }) {
     </a>
   ));
   return (
-    <div className="reader" data-focused={focused}>
+    <div className="reader" data-focused={focused} data-single-column={singleColumn}>
       <div className="reading-tools">
         {resumed && (
           <button type="button" onClick={() => { window.scrollTo(0, 0); setResumed(false); }}>已恢复进度 · 回到开头</button>

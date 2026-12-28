@@ -13,27 +13,56 @@ export interface CatalogEntry {
   text: string;
 }
 
-export const getCatalog = cache(() => {
-  const entries: CatalogEntry[] = getPostsWithContent().map((post) => ({
+interface CatalogDocument extends Omit<CatalogEntry, "text"> {
+  content: string;
+  summary?: string;
+  module?: string;
+  source?: "技术博客" | "生活随笔" | "项目专栏" | "面试复盘";
+  date?: string;
+}
+
+export const getCatalogDocuments = cache(() => {
+  const entries: CatalogDocument[] = getPostsWithContent().filter((post) => !post.preview).map((post) => ({
     href: `/blog/${post.slug}`,
     title: post.title,
     section: "博客",
-    tags: [post.category, ...post.tags],
-    text: post.summary + " " + post.content,
+    module: post.module,
+    tags: [...new Set([post.topic, post.module, post.category, ...post.tags].filter(Boolean))],
+    source: post.category === "生活" ? "生活随笔" : "技术博客",
+    date: post.updated || post.date,
+    summary: post.summary,
+    content: post.content,
   }));
 
   for (const group of getProjectGroups()) {
     const project = getProjectGroup(group.slug);
-    project?.articles.forEach(({ slug }, index) => {
+    const base = `/projects/${group.slug}`;
+    if (project?.overview) {
+      entries.push({
+        href: base,
+        title: group.title,
+        section: "项目总览",
+        tags: parseTags(group.tags),
+        content: [
+          group.summary,
+          project.overview.introduction,
+          project.overview.role,
+          project.overview.contribution,
+        ].join(" "),
+      });
+    }
+    project?.articles.forEach(({ slug }) => {
       const article = getProjectArticle(group.slug, slug);
       if (!article) return;
-      const base = `/projects/${group.slug}`;
       entries.push({
-        href: index === 0 ? base : `${base}/${slug}`,
+        href: `${base}/${slug}`,
         title: article.title,
         section: group.title,
         tags: parseTags(article.tags),
-        text: article.summary + " " + article.content,
+        source: "项目专栏",
+        date: article.date,
+        summary: article.summary,
+        content: article.content,
       });
     });
   }
@@ -44,14 +73,23 @@ export const getCatalog = cache(() => {
       title: [entry.company, entry.role].filter(Boolean).join(" · "),
       section: "面试经历",
       tags: [entry.outcome].filter(Boolean),
-      text: getInterviewBySlug(entry.slug)?.content ?? "",
+      source: "面试复盘",
+      date: entry.date.split(" / ").sort().pop(),
+      content: getInterviewBySlug(entry.slug)?.content ?? "",
     });
   }
 
   const about = getAbout();
-  if (about) entries.push({ href: "/about", title: "关于车专", section: "关于", tags: [], text: about.content });
+  if (about) entries.push({ href: "/about", title: "关于车专", section: "关于", tags: [], content: about.content });
   return entries;
 });
+
+export const getCatalog = cache((): CatalogEntry[] =>
+  getCatalogDocuments().map(({ href, title, section, tags, summary, content }) => ({
+    href, title, section, tags,
+    text: summary ? summary + " " + content : content,
+  }))
+);
 
 export function relatedArticles(href: string, tags: string[]) {
   if (!tags.length) return [];

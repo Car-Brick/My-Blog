@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  BookOpen,
+  Activity,
   BrainCircuit,
   FolderKanban,
   Layers3,
@@ -14,11 +14,15 @@ import {
 } from "react-icons/si";
 import { type CSSProperties } from "react";
 import PanelGrid from "./PanelGrid";
-import type { PostMeta } from "@/lib/posts";
-import type { ProjectGroupMeta } from "@/lib/projects";
+import type { HomeData } from "@/lib/home";
+import { parseTags } from "@/lib/reading";
 import HeroButton from "./HeroButton";
 import SiteStats from "./SiteStats";
 import TypewriterText from "./TypewriterText";
+import WritingStats from "./WritingStats";
+import WritingUpdates from "./WritingUpdates";
+import "../portfolio/portfolio.css";
+import "./home.css";
 
 const skills = [
   { icon: FaJava, label: "Java", color: "#ff995c" },
@@ -51,14 +55,11 @@ function SectionLink({ icon: Icon, title, href }: {
   );
 }
 
-export default function HomeBento({ posts, projects }: {
-  posts: PostMeta[];
-  projects: ProjectGroupMeta[];
-}) {
+export default function HomeBento({ projects, updates, stats, now }: HomeData) {
   return (
-    <div className="site-width relative z-10 pb-5 pt-24 lg:pt-28">
+    <div className="site-width relative z-10 pb-5 pt-24 lg:pt-[104px]">
       <PanelGrid>
-        <section className="home-panel landscape relative isolate flex min-h-80 flex-col justify-center overflow-hidden p-6 sm:min-h-[360px] sm:p-10 md:col-span-2 lg:col-span-1">
+        <section className="home-panel landscape relative isolate flex min-h-80 flex-col justify-center overflow-hidden p-6 sm:min-h-[360px] sm:p-10">
           <div aria-hidden className="ink-motion">
             <span className="moon-halo" />
             <span className="cloud-bank" />
@@ -86,50 +87,33 @@ export default function HomeBento({ posts, projects }: {
           </div>
         </section>
 
-        <section className="home-panel flex flex-col p-6 sm:p-7 md:col-span-2 lg:col-span-1">
+        <section className="home-panel featured-panel">
           <SectionLink icon={FolderKanban} title="精选项目" href="/projects" />
-          <div className="mt-3 grid flex-1 divide-y divide-white/10 md:max-lg:grid-cols-2 md:max-lg:gap-8 md:max-lg:divide-y-0">
-            {projects.slice(0, 2).map((project) => (
+          <div className="featured-grid">
+            {projects.slice(0, 4).map((project) => (
               <Link
                 key={project.slug}
                 href={`/projects/${project.slug}`}
-                className="project-entry group flex min-w-0 flex-col justify-center gap-2 py-4 last:pb-0 md:max-lg:pb-0"
+                data-scene={project.scene}
+                aria-label={`${project.title}，${project.articleCount} 篇文章`}
+                className="project-cover project-entry"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="truncate text-lg font-medium transition-colors group-hover:text-accent">
-                    {project.title}
-                  </h3>
-                  <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
-                    {project.articleCount} 篇文章<ArrowUpRight size={14} aria-hidden />
-                  </span>
-                </div>
-                {project.summary && (
-                  <p className="line-clamp-2 text-sm leading-6 text-secondary">{project.summary}</p>
-                )}
+                <div className="project-art" aria-hidden />
+                <h3>{project.scene === "agent" ? "AgentPro" : project.title}</h3>
+                <p>{project.kind && `${project.kind} · `}{project.articleCount} 篇</p>
+                <span className="project-stack">
+                  {parseTags(project.tags).filter((tag) => tag !== "实习").slice(0, 2).join(" · ")}
+                  <ArrowUpRight size={15} aria-hidden />
+                </span>
               </Link>
             ))}
           </div>
         </section>
 
-        <section className="home-panel min-w-0 p-6 sm:p-7">
-          <SectionLink icon={BookOpen} title="最近写作" href="/blog" />
-          <div className="mt-3 divide-y divide-white/[0.08]">
-            {posts.slice(0, 3).map((post) => (
-              <Link
-                key={post.slug}
-                href={`/blog/${post.slug}`}
-                className="group flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 last:pb-0"
-              >
-                <h3 className="min-w-0 text-[15px] text-slate-200 transition-colors group-hover:text-accent sm:text-base">
-                  {post.title}
-                </h3>
-                <time className="shrink-0 font-mono text-xs text-muted" dateTime={post.date}>{post.date}</time>
-              </Link>
-            ))}
-          </div>
-        </section>
+        <WritingStats stats={stats} />
+        <WritingUpdates updates={updates} />
 
-        <section className="home-panel tech-panel p-6 sm:p-7">
+        <section className="home-panel tech-panel">
           <SectionLink icon={Layers3} title="技术栈" href="/about" />
           <ul className="tech-grid">
             {skills.map(({ icon: Icon, label, color }) => (
@@ -140,13 +124,32 @@ export default function HomeBento({ posts, projects }: {
                   style={{ "--brand": color } as CSSProperties}
                   aria-label={`查看 ${label} 相关内容`}
                 >
-                  <Icon size={20} aria-hidden />
+                  <Icon size={21} aria-hidden />
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
         </section>
+        {now.length > 0 && (
+          <section className="home-panel now-panel">
+            <h2 className="flex items-center gap-2.5 font-semibold">
+              <Activity className="size-[18px] text-accent" aria-hidden />近期动态
+            </h2>
+            <ul>
+              {now.map(({ label, text, href }) => (
+                <li key={label}>
+                  <span>{label}</span>
+                  {href ? (
+                    <Link href={href}>
+                      {text}<ArrowUpRight size={14} aria-hidden />
+                    </Link>
+                  ) : <p>{text}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </PanelGrid>
 
       <footer className="flex items-center justify-between px-1 pt-5 text-sm text-muted">

@@ -16,7 +16,7 @@ export default function ProjectArticle({ project, slug }: { project: string; slu
     if (!item) return;
     return {
       title: item.title,
-      href: position === 0 ? `/projects/${project}` : `/projects/${project}/${item.slug}`,
+      href: `/projects/${project}/${item.slug}`,
     };
   }
 
@@ -27,7 +27,9 @@ export default function ProjectArticle({ project, slug }: { project: string; slu
       tags={parseTags(data.tags)}
       summary={data.summary}
       content={data.content}
-      back={{ title: "返回项目列表", href: "/projects" }}
+      back={group.overview || group.articleCount > 1
+        ? { title: `返回${group.title}总览`, href: `/projects/${project}` }
+        : { title: "返回项目列表", href: "/projects" }}
       previous={link(index - 1)}
       next={link(index + 1)}
     />

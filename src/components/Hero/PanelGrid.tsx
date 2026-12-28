@@ -20,7 +20,7 @@ export default function PanelGrid({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1.85fr)_minmax(340px,1fr)] lg:gap-5"
+      className="home-grid"
       onPointerMove={move}
     >
       {children}

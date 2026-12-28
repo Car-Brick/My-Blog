@@ -108,8 +108,8 @@ h3:lang(zh) {
   inset: -5px;
   z-index: -2;
   background:
-    linear-gradient(90deg, #101422 0%, rgb(16 20 34 / 86%) 24%, rgb(10 13 30 / 6%) 90%),
-    linear-gradient(0deg, rgb(8 10 20 / 42%), transparent 72%),
+    linear-gradient(90deg, #101422 0%, rgb(16 20 34 / 82%) 24%, transparent 89%),
+    linear-gradient(0deg, rgb(8 10 20 / 35%), transparent 68%),
     url("/moonlit-peaks.webp") 70% top / cover no-repeat;
 }
 
@@ -117,10 +117,10 @@ h3:lang(zh) {
   position: absolute;
   z-index: -1;
   top: 16%;
-  left: 52%;
+  left: 57%;
   display: flex;
   flex-direction: column;
-  font: clamp(6.5rem, 10vw, 8rem)/0.88 "Zhi Mang Xing", "KaiTi", cursive;
+  font: clamp(6rem, 8.7vw, 7.5rem)/0.88 "Zhi Mang Xing", "KaiTi", cursive;
   transform: rotate(9deg);
   color: rgb(218 229 255 / 46%);
   user-select: none;
@@ -180,7 +180,7 @@ h3:lang(zh) {
 }
 
 @media (width >= 1280px) {
-  .reader:not([data-focused=true]):has(.prose-custom > :is(h2,h3,h4)[id] ~ :is(h2,h3,h4)[id]) {
+  .reader:not([data-focused=true], [data-single-column=true]):has(.prose-custom > :is(h2,h3,h4)[id] ~ :is(h2,h3,h4)[id]) {
     max-width: 1060px;
     display: grid;
     grid-template-columns: minmax(0, 740px) minmax(200px, 1fr);
@@ -463,11 +463,18 @@ h3:lang(zh) {
   color: #acb3cb;
   font-size: clamp(10px, 1.1vw, 12px);
   letter-spacing: -0.02em;
-  transition: color 180ms;
+  border-radius: 10px;
+  transition: background-color 200ms, color 180ms;
 }
-.tech-grid svg { transition: transform 200ms; }
-.tech-grid a:is(:hover,:focus-visible) { color: var(--brand); }
-.tech-grid a:is(:hover,:focus-visible) svg { transform: translateY(-2px); }
+.tech-grid svg { color: var(--brand); transition: transform 200ms, filter 200ms; }
+.tech-grid a:is(:hover,:focus-visible) {
+  color: var(--brand);
+  background-color: color-mix(in srgb, var(--brand) 6%, transparent);
+}
+.tech-grid a:is(:hover,:focus-visible) svg {
+  transform: translateY(-2px) scale(1.1);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--brand) 40%, transparent));
+}
 @media (width < 375px) {
   .tech-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

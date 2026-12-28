@@ -1,6 +1,8 @@
 import Article from "@/components/Article";
 import { notFound } from "next/navigation";
-import { getPostBySlug, getAllPosts } from "@/lib/posts";
+import { getPostBySlug, getAllPosts, moduleHref, readingOrder } from "@/lib/posts";
+import { getProjectGroups } from "@/lib/projects";
+import "../journal.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -26,7 +28,14 @@ export default async function BlogPostPage({ params }: Props) {
 
   if (!post) notFound();
 
-  const posts = getAllPosts();
+  const life = post.category === "生活";
+  const siblings = getAllPosts().filter((item) => item.category === post.category && item.module === post.module);
+  const posts = life ? siblings : readingOrder(siblings);
+  const projects = getProjectGroups()
+    .filter((project) => post.projects.includes(project.slug))
+    .map((project) => ({ title: project.title, href: `/projects/${project.slug}` }));
+  const back = life ? { title: "返回生活", href: "/blog?category=生活" }
+    : { title: "返回技术专栏", href: moduleHref(post.module) };
   const index = posts.findIndex((item) => item.slug === slug);
   function link(position: number) {
     const item = posts[position];
@@ -34,13 +43,19 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   return (
-    <main className="page-main px-5 sm:px-8">
+    <main className={`page-main px-5 sm:px-8 ${life ? "life-reader" : ""}`}>
       <Article
         {...post}
         href={`/blog/${slug}`}
-        back={{ title: "返回博客列表", href: "/blog" }}
+        details={[post.preview && "本地示例", post.topic].filter(Boolean).join(" · ")}
+        back={index < 0 ? { title: "返回博客列表", href: "/blog" } : back}
+        life={life}
+        projects={projects}
+        series={life || index < 0 ? undefined : posts
+          .filter((item) => item.topic === post.topic)
+          .map((item) => ({ title: item.title, href: `/blog/${item.slug}` }))}
         previous={link(index - 1)}
-        next={link(index + 1)}
+        next={index >= 0 ? link(index + 1) : undefined}
       />
     </main>
   );

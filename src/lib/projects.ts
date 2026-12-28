@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { cache } from "react";
-import { parseTags } from "./reading";
+import { normalizeDate, parseTags, type MarkdownDate } from "./reading";
 
 const projectsDirectory = path.join(process.cwd(), "content/projects");
 
@@ -14,6 +14,8 @@ export interface ProjectGroupMeta {
   tags: string;
   summary: string;
   articleCount: number;
+  kind?: string;
+  scene?: string;
 }
 
 export interface ProjectArticleMeta {
@@ -25,14 +27,30 @@ export interface ProjectArticleMeta {
 
 export interface ProjectGroup extends ProjectGroupMeta {
   articles: ProjectArticleMeta[];
+  overview?: ProjectOverview;
+}
+
+interface ProjectOverview {
+  title: string;
+  kind: string;
+  scene: string;
+  summary: string;
+  role: string;
+  introduction: string;
+  contribution: string;
+  flows: { name: string; steps: [label: string, article: string][] }[];
+  topics: { article: string; insight: string }[];
 }
 
 export interface ProjectArticle extends ProjectArticleMeta {
   tags: string;
+  date: string;
   content: string;
 }
 
 interface Frontmatter {
+  date?: MarkdownDate;
+  updated?: MarkdownDate;
   section?: string;
   order?: number;
   title?: string;
@@ -56,6 +74,7 @@ interface ProjectEntry {
   tags: string;
   summary: string;
   articles: ArticleEntry[];
+  overview?: ProjectOverview;
 }
 
 // ── Slug helper ───────────────────────────────────────
@@ -85,6 +104,25 @@ function articleOrder(entry: ArticleEntry) {
   return typeof entry.meta.order === "number" ? entry.meta.order : Number.MAX_SAFE_INTEGER;
 }
 
+function readOverview(filePath: string, articles: ArticleEntry[]): ProjectOverview {
+  const { data, content } = matter(fs.readFileSync(filePath, "utf-8"));
+  // Older overviews used the Markdown body for the author's work.
+  const overview = {
+    ...data,
+    introduction: data.contribution === undefined ? "" : content.trim(),
+    contribution: data.contribution ?? content.trim(),
+  } as ProjectOverview;
+  const slugs = new Set(articles.map((article) => article.slug));
+  const targets = [
+    ...overview.flows.flatMap((flow) => flow.steps.map(([, article]) => article)),
+    ...overview.topics.map((topic) => topic.article),
+  ];
+  for (const slug of targets) {
+    if (!slugs.has(slug)) throw new Error(`${filePath} 引用了不存在的文章 ${slug}`);
+  }
+  return overview;
+}
+
 // ── Internal: build project map ───────────────────────
 
 const buildProjectMap = cache((): Map<string, ProjectEntry> => {
@@ -99,15 +137,20 @@ const buildProjectMap = cache((): Map<string, ProjectEntry> => {
       const articles: ArticleEntry[] = [];
       const dirPath = path.join(projectsDirectory, entry.name);
 
-      for (const file of fs.readdirSync(dirPath)) {
-        if (file.endsWith(".md")) articles.push(readEntry(path.join(dirPath, file)));
+      const files = fs.readdirSync(dirPath);
+      const overviewName = "_overview.md";
+      for (const file of files) {
+        if (file !== overviewName && file.endsWith(".md")) articles.push(readEntry(path.join(dirPath, file)));
       }
 
       articles.sort((a, b) => articleOrder(a) - articleOrder(b));
-      const title = entry.name;
+      const overview = files.includes(overviewName)
+        ? readOverview(path.join(dirPath, overviewName), articles)
+        : undefined;
+      const title = overview?.title ?? entry.name;
       const tags = formatTags(articles[0]?.meta.tags);
-      const summary = articles[0]?.meta.summary ?? "";
-      map.set(projectSlug, { slug: projectSlug, title, tags, summary, articles });
+      const summary = overview?.summary ?? articles[0]?.meta.summary ?? "";
+      map.set(projectSlug, { slug: projectSlug, title, tags, summary, articles, overview });
     } else if (entry.name.endsWith(".md")) {
       const projectSlug = segmentToSlug(entry.name);
       const article = readEntry(path.join(projectsDirectory, entry.name));
@@ -140,15 +183,20 @@ function projectSummary(project: ProjectEntry) {
 
 // ── Public API ─────────────────────────────────────────
 
+function groupMeta(project: ProjectEntry): ProjectGroupMeta {
+  return {
+    slug: project.slug,
+    title: project.title,
+    tags: project.tags,
+    summary: projectSummary(project),
+    articleCount: project.articles.length,
+    kind: project.overview?.kind,
+    scene: project.overview?.scene,
+  };
+}
+
 export function getProjectGroups(): ProjectGroupMeta[] {
-  const map = buildProjectMap();
-  return Array.from(map.values()).map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    tags: p.tags,
-    summary: projectSummary(p),
-    articleCount: p.articles.length,
-  }));
+  return Array.from(buildProjectMap().values(), groupMeta);
 }
 
 export function getProjectGroup(slug: string): ProjectGroup | null {
@@ -156,15 +204,10 @@ export function getProjectGroup(slug: string): ProjectGroup | null {
   const entry = map.get(slug);
   if (!entry) return null;
 
-  const articles = entry.articles.map(readArticleMeta);
-
   return {
-    slug: entry.slug,
-    title: entry.title,
-    tags: entry.tags,
-    summary: entry.summary,
-    articleCount: articles.length,
-    articles,
+    ...groupMeta(entry),
+    articles: entry.articles.map(readArticleMeta),
+    overview: entry.overview,
   };
 }
 
@@ -183,6 +226,7 @@ export function getProjectArticle(
     const { content } = matter(fs.readFileSync(article.filePath, "utf-8"));
     return {
       ...readArticleMeta(article),
+      date: normalizeDate(article.meta.updated ?? article.meta.date),
       tags: formatTags(article.meta.tags),
       content,
     };

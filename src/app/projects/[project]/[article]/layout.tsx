@@ -7,7 +7,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export default async function ProjectLayout({ params, children }: Props) {
+export default async function ProjectArticleLayout({ params, children }: Props) {
   const { project: raw } = await params;
   const project = decodeURIComponent(raw);
   const group = getProjectGroup(project);

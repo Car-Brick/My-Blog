@@ -24,6 +24,10 @@ interface Props {
   summary?: string;
   date?: string;
   details?: string;
+  cover?: string;
+  projects?: ArticleLink[];
+  series?: ArticleLink[];
+  life?: boolean;
   href?: string;
   tags?: string[];
   back: ArticleLink;
@@ -51,11 +55,13 @@ function heading(Tag: "h2" | "h3" | "h4" | "h5" | "h6"): Components["h2"] {
   };
 }
 
-export default function Article({ title, content, summary, date, details, href, tags = [], back, previous, next }: Props) {
+export default function Article({ title, content, summary, date, details, href, tags = [], back, previous, next, cover, projects, series, life }: Props) {
   const { minutes, count } = readingStats(content);
-  const related = href ? relatedArticles(href, tags) : [];
+  const related = href ? relatedArticles(href, tags).filter((item) =>
+    !projects?.some((project) => project.href === item.href) && !series?.some((entry) => entry.href === item.href)
+  ) : [];
   return (
-    <ReadingLayout>
+    <ReadingLayout singleColumn={life}>
       <div className="pointer-events-none fixed inset-0" aria-hidden><NoiseOverlay /></div>
       <Link href={back.href} className="inline-flex items-center gap-2 text-sm text-secondary hover:text-accent">
         <ArrowLeft className="size-4" aria-hidden />{back.title}
@@ -72,11 +78,23 @@ export default function Article({ title, content, summary, date, details, href, 
         {tags.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-accent">
             {tags.map((tag) => (
-              <Link key={tag} className="hover:underline" href={{ pathname: "/blog", query: { tech: tag } }}>#{tag}</Link>
+              <Link key={tag} className="hover:underline" href={{ pathname: "/blog", query: life ? { category: "生活", tag } : { tech: tag } }}>#{tag}</Link>
             ))}
           </div>
         )}
         {summary && <p className="mt-4 text-base leading-7 text-secondary">{summary}</p>}
+        {cover && <div className="mt-6 overflow-hidden rounded-xl"><ArticleImage src={cover} alt={title} /></div>}
+        {series && series.length > 1 && (
+          <details className="mt-6 rounded-lg border border-white/10 px-4 text-sm">
+            <summary className="cursor-pointer py-3 text-body">专题目录 · 共 {series.length} 篇</summary>
+            <nav aria-label="博客专题目录" className="mb-3">
+              {series.map((item) => (
+                <Link key={item.href} href={item.href} prefetch={false} aria-current={item.href === href ? "page" : undefined}
+                  className="block py-2 text-secondary hover:text-white aria-[current=page]:text-accent">{item.title}</Link>
+              ))}
+            </nav>
+          </details>
+        )}
       </header>
 
       <div className="prose-custom">
@@ -117,6 +135,14 @@ export default function Article({ title, content, summary, date, details, href, 
       </div>
 
       <footer className="mt-14 border-t border-white/10 pt-6">
+        {projects && projects.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-semibold">相关项目</h2>
+            <div className="flex flex-wrap gap-3">
+              {projects.map((item) => <Link className="filter-link" key={item.href} href={item.href}>{item.title}</Link>)}
+            </div>
+          </section>
+        )}
         {related.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-4 text-lg font-semibold">相关文章</h2>

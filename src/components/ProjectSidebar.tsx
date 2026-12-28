@@ -28,7 +28,7 @@ export default function ProjectSidebar({ projectSlug, projectTitle, articles }: 
             </h3>
           )}
           <Link
-            href={index === 0 ? `/projects/${projectSlug}` : `/projects/${projectSlug}/${article.slug}`}
+            href={`/projects/${projectSlug}/${article.slug}`}
             aria-current={article.slug === current ? "page" : undefined}
             className="block rounded-lg px-3 py-2.5 text-sm leading-6 text-secondary transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
           >

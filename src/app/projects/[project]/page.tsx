@@ -1,4 +1,6 @@
+import { notFound } from "next/navigation";
 import ProjectArticle from "@/components/ProjectArticle";
+import ProjectOverview from "@/components/portfolio/ProjectOverview";
 import { getProjectGroup, getProjectGroups } from "@/lib/projects";
 
 interface Props {
@@ -23,5 +25,14 @@ export async function generateMetadata({ params }: Props) {
 export default async function ProjectPage({ params }: Props) {
   const { project: raw } = await params;
   const project = decodeURIComponent(raw);
-  return <ProjectArticle project={project} />;
+  const group = getProjectGroup(project);
+  if (!group?.articles.length) notFound();
+  if (!group.overview && group.articleCount === 1) {
+    return (
+      <main className="page-main site-width">
+        <ProjectArticle project={project} />
+      </main>
+    );
+  }
+  return <ProjectOverview project={group} />;
 }

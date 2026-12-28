@@ -1,5 +1,6 @@
 ---
 title: "构建可靠的分布式系统"
+draft: true
 date: "2026-05-15"
 category: 分布式系统
 tags: [微服务, 容错, 可观测性]
