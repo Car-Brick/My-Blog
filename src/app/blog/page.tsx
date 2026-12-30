@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Archive as ArchiveIcon, ArrowLeft, List, X } from "lucide-react";
+import { cookies } from "next/headers";
+import { authorCookie, hasAuthorSession } from "@/lib/author";
+import { Archive as ArchiveIcon, ArrowLeft, List, PenLine, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { getAllPosts, getBlogModules, getMoments, readingOrder } from "@/lib/posts";
 import { getCatalog } from "@/lib/catalog";
@@ -21,8 +23,8 @@ interface Filters {
   view?: string;
 }
 
-function CrossSiteResults({ query }: { query: string }) {
-  const matches = searchCatalog(getCatalog(), query);
+async function CrossSiteResults({ query }: { query: string }) {
+  const matches = searchCatalog(await getCatalog(), query);
   return (
     <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
       {matches.map((match) => (
@@ -39,16 +41,15 @@ function CrossSiteResults({ query }: { query: string }) {
 
 export default async function BlogPage({ searchParams }: { searchParams: Promise<Filters> }) {
   const params = await searchParams;
+  const signedIn = hasAuthorSession((await cookies()).get(authorCookie)?.value);
   const archive = params.view === "archive";
   const category = typeof params.category === "string" ? params.category : "";
   const tech = typeof params.tech === "string" ? params.tech : "";
   const tag = typeof params.tag === "string" ? params.tag : "";
   const topic = typeof params.topic === "string" ? params.topic : "";
   const life = category === "生活";
-  const modules = getBlogModules();
+  const [modules, all, moments] = await Promise.all([getBlogModules(), getAllPosts(), getMoments()]);
   const active = modules.find((item) => item.name === params.module);
-  const all = getAllPosts();
-  const moments = getMoments();
   const scoped = all.filter((post) =>
     (!category || [post.category, post.topic, post.module].includes(category)) &&
     (!params.module || post.module === params.module) &&
@@ -67,7 +68,14 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     <BlogAtmosphere>
       <main className="journal page-main site-width" data-life={life}>
         <header className="journal-header">
-          <h1>博客 <span>/ Blog</span><span aria-hidden className="title-seal">记</span></h1>
+          <div className="flex w-full items-center justify-between gap-5 sm:w-auto">
+            <h1>博客 <span>/ Blog</span><span aria-hidden className="title-seal">记</span></h1>
+            {signedIn && (
+              <Link href="/write" prefetch={false} className="inline-flex items-center gap-2 py-2 text-sm text-secondary hover:text-accent">
+                <PenLine size={16} aria-hidden />写作
+              </Link>
+            )}
+          </div>
           <nav aria-label="博客栏目">
             {["", "技术", "生活"].map((name) => (
               <Link key={name} href={{ pathname: "/blog", query: { category: name || undefined, view } }}

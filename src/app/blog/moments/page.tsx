@@ -10,7 +10,7 @@ export const metadata = { title: "片刻 · 生活 — Blog" };
 
 export default async function MomentsPage({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
   const { tag } = await searchParams;
-  const moments = getMoments();
+  const moments = await getMoments();
   const tags = [...new Set(moments.flatMap((entry) => entry.tags))];
   const months = new Map<string, typeof moments>();
   for (const entry of moments) {

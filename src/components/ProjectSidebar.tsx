@@ -15,7 +15,7 @@ interface Props {
 export default function ProjectSidebar({ projectSlug, projectTitle, articles }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
-  const slug = pathname.split("/")[3];
+  const slug = pathname?.split("/")[3];
   const current = slug ? decodeURIComponent(slug) : articles[0]?.slug;
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
   const links = (

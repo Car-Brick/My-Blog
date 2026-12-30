@@ -1,0 +1,121 @@
+.writer { padding-top: calc(var(--nav-height) + 2rem); }
+.writer-heading, .writer-tools, .writer-foot, .writer-tabs, .writer-format,
+.writer button, .writer-primary {
+  display: flex;
+  align-items: center;
+}
+.writer-heading { gap: 1.25rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.writer-heading h1 { border-left: 1px solid #ffffff26; padding-left: 1.25rem; }
+.writer button, .writer-primary {
+  cursor: pointer;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--color-body);
+  border-radius: 8px;
+}
+.writer button:hover { color: white; background: #ffffff0d; }
+.writer button:disabled { cursor: wait; opacity: .6; }
+.writer-actions { display: flex; gap: 8px; margin-left: auto; }
+.writer-heading button { border: 1px solid #ffffff21; }
+.writer .writer-primary {
+  min-height: 44px;
+  color: #111a35;
+  font-weight: 600;
+  background: #aec4ff;
+}
+.writer .writer-primary:hover { background: #c6d5ff; color: #111a35; }
+.writer-grid { display: grid; grid-template-columns: minmax(0,1fr) 302px; gap: 22px; }
+.writer-paper { display: flex; flex-direction: column; }
+.writer-tools, .writer-foot {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px;
+}
+.writer-tools { border-bottom: 1px solid #ffffff16; }
+.writer-tabs {
+  padding: 3px;
+  border: 1px solid #ffffff0d;
+  background: #090b14;
+  border-radius: 10px;
+}
+.writer-tabs button { flex: 1; padding-block: 7px; white-space: nowrap; }
+.writer-tabs [aria-pressed=true] { color: #c8d6ff; background: #242d48; }
+.writer-format button { width: 36px; height: 36px; padding: 0; }
+.writer-sheet {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(20px, 3vw, 38px);
+  background: #0f111b;
+}
+.writer-sheet :is(input, textarea) { width: 100%; outline: none; }
+.writer-sheet :is(input, textarea):focus-visible { box-shadow: -2px 0 #a6baff66; padding-left: 10px; }
+.writer-title {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 650;
+  margin-bottom: 1.25rem;
+}
+.writer-sheet textarea {
+  flex: 1;
+  resize: vertical;
+  font-size: 16px;
+  min-height: 44vh;
+  line-height: 1.95;
+  color: #dde1ef;
+}
+.writer-sheet .prose-custom { overflow-wrap: anywhere; min-height: 44vh; }
+.writer-sheet .prose-custom table { display: block; overflow-x: auto; }
+.writer-foot { color: var(--color-muted); font-size: 12px; border-top: 1px solid #ffffff14; }
+.writer-settings { align-self: start; }
+.writer-settings h2, .writer-login h1 {
+  padding: 22px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, #101421 3%, #0a102255), url("/moonlit-peaks.webp") center 47% / cover;
+  font-size: 18px;
+  font-weight: 600;
+}
+.writer-login { max-width: 420px; margin: 10vh auto 0; }
+.writer-login h1 { display: flex; gap: 12px; align-items: center; padding: 32px; font-size: 22px; }
+.writer-options { display: grid; gap: 16px; padding: 20px; }
+.writer label { display: grid; gap: 7px; color: var(--color-body); font-size: 14px; min-width: 0; }
+.writer label :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  background: #090b14ad;
+  border: 1px solid #ffffff21;
+  border-radius: 8px;
+  color: white;
+  resize: vertical;
+}
+.writer dialog {
+  margin: auto;
+  width: min(410px, 92vw);
+  padding: 24px;
+  background: #141724;
+  border: 1px solid #ffffff26;
+  border-radius: 18px;
+}
+.writer dialog::backdrop { background: #02040ace; }
+.writer dialog p { font-size: 14px; line-height: 1.8; }
+.writer dialog.writer-library { width: min(550px, 92vw); max-height: 75dvh; }
+.writer-library li button { width: 100%; padding: 15px 4px; text-align: left; }
+@media (max-width: 860px) {
+  .writer-grid { grid-template-columns: minmax(0,1fr); }
+  .writer-format { flex: 1; justify-content: flex-end; }
+  .writer label :is(input, textarea) { font-size: 16px; }
+}
+@media (max-width: 560px) {
+  .writer-actions { width: 100%; justify-content: flex-end; }
+  .writer-heading .logout-text { display: none; }
+  .writer { padding-top: calc(var(--nav-height) + 1rem); }
+  .writer-heading { gap: 10px; margin-bottom: 1rem; }
+  .writer-heading h1 { padding-left: 10px; font-size: 20px; }
+  .writer-heading button { padding-inline: 7px; }
+  .writer-tools, .writer-foot { padding: 12px; }
+  .writer-format { flex-basis: 100%; justify-content: space-between; }
+  .writer-sheet { padding: 18px; }
+}

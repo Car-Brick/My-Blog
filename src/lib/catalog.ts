@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { getPostsWithContent } from "./posts";
+import { getAllPosts, getFilePosts, getPostsWithContent, type PostMeta } from "./posts";
 import { getAllInterviews, getInterviewBySlug } from "./interviews";
 import { getProjectArticle, getProjectGroup, getProjectGroups } from "./projects";
 import { getAbout } from "./about";
@@ -14,15 +14,16 @@ export interface CatalogEntry {
 }
 
 interface CatalogDocument extends Omit<CatalogEntry, "text"> {
-  content: string;
+  content?: string;
+  stats?: { count: number; minutes: number };
   summary?: string;
   module?: string;
   source?: "技术博客" | "生活随笔" | "项目专栏" | "面试复盘";
   date?: string;
 }
 
-export const getCatalogDocuments = cache(() => {
-  const entries: CatalogDocument[] = getPostsWithContent().filter((post) => !post.preview).map((post) => ({
+export function getCatalogDocuments(posts: (PostMeta & { content?: string })[]) {
+  const entries: CatalogDocument[] = posts.filter((post) => !post.preview).map((post) => ({
     href: `/blog/${post.slug}`,
     title: post.title,
     section: "博客",
@@ -32,6 +33,7 @@ export const getCatalogDocuments = cache(() => {
     date: post.updated || post.date,
     summary: post.summary,
     content: post.content,
+    stats: { count: post.count, minutes: post.minutes },
   }));
 
   for (const group of getProjectGroups()) {
@@ -82,18 +84,20 @@ export const getCatalogDocuments = cache(() => {
   const about = getAbout();
   if (about) entries.push({ href: "/about", title: "关于车专", section: "关于", tags: [], content: about.content });
   return entries;
-});
+}
 
-export const getCatalog = cache((): CatalogEntry[] =>
-  getCatalogDocuments().map(({ href, title, section, tags, summary, content }) => ({
+export const getCatalog = cache(async (): Promise<CatalogEntry[]> =>
+  getCatalogDocuments(await getPostsWithContent()).map(({ href, title, section, tags, summary, content = "" }) => ({
     href, title, section, tags,
     text: summary ? summary + " " + content : content,
   }))
 );
 
-export function relatedArticles(href: string, tags: string[]) {
+export async function relatedArticles(href: string, tags: string[]) {
   if (!tags.length) return [];
-  return getCatalog()
+  // Static project and interview pages link only to durable file routes.
+  const posts = href.startsWith("/blog/") ? await getAllPosts() : getFilePosts();
+  return getCatalogDocuments(posts)
     .filter((item) => item.href !== href)
     .map((item) => ({
       href: item.href,

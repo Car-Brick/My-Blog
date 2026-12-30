@@ -6,7 +6,7 @@ import type { Moment } from "@/lib/posts";
 
 export function MomentBody({ moment }: { moment: Moment }) {
   return (
-    <article className="moment-body">
+    <article id={moment.id} className="moment-body scroll-mt-24">
       <header className="mb-3 flex flex-wrap items-center gap-3 text-sm text-secondary">
         <time className="font-mono" dateTime={moment.date.replace(" ", "T")}>
           {moment.date.slice(5).replace("-", ".")}

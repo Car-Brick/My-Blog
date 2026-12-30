@@ -40,3 +40,6 @@ Thumbs.db
 # Misc
 *.pem
 *.tsbuildinfo
+
+.vercel
+.env*

@@ -55,9 +55,9 @@ function heading(Tag: "h2" | "h3" | "h4" | "h5" | "h6"): Components["h2"] {
   };
 }
 
-export default function Article({ title, content, summary, date, details, href, tags = [], back, previous, next, cover, projects, series, life }: Props) {
+export default async function Article({ title, content, summary, date, details, href, tags = [], back, previous, next, cover, projects, series, life }: Props) {
   const { minutes, count } = readingStats(content);
-  const related = href ? relatedArticles(href, tags).filter((item) =>
+  const related = href ? (await relatedArticles(href, tags)).filter((item) =>
     !projects?.some((project) => project.href === item.href) && !series?.some((entry) => entry.href === item.href)
   ) : [];
   return (

@@ -3,6 +3,8 @@ import path from "path";
 import matter from "gray-matter";
 import { cache } from "react";
 import { normalizeDate, parseTags, readingStats } from "./reading";
+import { postMetadata, publishedArticle, publishedArticles, publishedIndex, publishedMoments } from "./publishing";
+import type { Draft } from "./writing";
 
 const contentRoot = path.join(process.cwd(), "content");
 
@@ -121,23 +123,41 @@ const library = cache(() => {
   return { posts, modules };
 });
 
-export function getBlogModules() {
-  return Array.from(library().modules.values());
+export const getBlogModules = cache(async () => {
+  const modules = new Map(library().modules);
+  for (const { module: name } of await getAllPosts()) {
+    if (name && !modules.has(name)) modules.set(name, { name, title: name, summary: "", introduction: "" });
+  }
+  return Array.from(modules.values());
+});
+
+function byDate(a: PostMeta, b: PostMeta) {
+  return (b.updated || b.date).localeCompare(a.updated || a.date);
 }
 
-export function getPostsWithContent(): Post[] {
-  return Array.from(library().posts.values())
-    .filter((post) => !post.unlisted)
-    .sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date));
+export function getFilePosts() {
+  return Array.from(library().posts.values()).filter((post) => !post.unlisted).sort(byDate);
 }
 
-export function getAllPosts(): PostMeta[] {
-  return getPostsWithContent();
+function asPost(draft: Draft): Post {
+  return { ...postMetadata(draft), content: draft.content.trim(), unlisted: false };
 }
 
-export function getPostBySlug(slug: string) {
-  return library().posts.get(slug) ?? null;
-}
+export const getPostsWithContent = cache(async () => {
+  const online = await publishedArticles();
+  return [...online.map(asPost), ...getFilePosts()].sort(byDate);
+});
+
+export const getAllPosts = cache(async (): Promise<PostMeta[]> => {
+  return [...await publishedIndex(), ...getFilePosts()].sort(byDate);
+});
+
+export const getPostBySlug = cache(async (slug: string) => {
+  const file = library().posts.get(slug);
+  if (file || !slug.startsWith("note-")) return file ?? null;
+  const draft = await publishedArticle(slug.slice(5));
+  return draft ? asPost(draft) : null;
+});
 
 export function readingOrder(posts: PostMeta[]) {
   return [...posts].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity)
@@ -148,7 +168,7 @@ export function moduleHref(name: string) {
   return "/blog?category=技术&module=" + encodeURIComponent(name);
 }
 
-export const getMoments = cache(() => {
+export const getMoments = cache(async () => {
   const items = markdownFiles(path.join(contentRoot, "moments")).flatMap((file) => {
     const document = readPublished(file);
     if (!document) return [];
@@ -163,7 +183,13 @@ export const getMoments = cache(() => {
       date, content, tags: parseTags(data.tags), preview: data.preview === true,
     }];
   });
+  for (const draft of await publishedMoments()) {
+    items.unshift({
+      id: "note-" + draft.id, date: draft.date.replace("T", " "),
+      content: draft.content.trim(), tags: parseTags(draft.tags), preview: false,
+    });
+  }
   return items.sort((a, b) => b.date.localeCompare(a.date));
 });
 
-export type Moment = ReturnType<typeof getMoments>[number];
+export type Moment = Awaited<ReturnType<typeof getMoments>>[number];

@@ -8,13 +8,11 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props) {
   const slug = decodeURIComponent((await params).slug);
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
   if (!post) return { title: "Not Found" };
   return {
     title: `${post.title} — Blog`,
@@ -24,12 +22,12 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function BlogPostPage({ params }: Props) {
   const slug = decodeURIComponent((await params).slug);
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) notFound();
 
   const life = post.category === "生活";
-  const siblings = getAllPosts().filter((item) => item.category === post.category && item.module === post.module);
+  const siblings = (await getAllPosts()).filter((item) => item.category === post.category && item.module === post.module);
   const posts = life ? siblings : readingOrder(siblings);
   const projects = getProjectGroups()
     .filter((project) => post.projects.includes(project.slug))

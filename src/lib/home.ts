@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import { getCatalogDocuments } from "./catalog";
 import { getProjectGroups } from "./projects";
+import { getAllPosts } from "./posts";
 import { readingStats } from "./reading";
 
 interface HomeSettings {
@@ -17,14 +18,14 @@ function readSettings(): HomeSettings {
   return matter.read(file).data;
 }
 
-export function getHomeData() {
+export async function getHomeData() {
   const { featured = [], now = [], excludeModulesFromWordCount = [] } = readSettings();
   const projects = getProjectGroups().filter((project) => project.articleCount > 0);
   let wordCount = 0;
-  const updates = getCatalogDocuments().flatMap((document) => {
-    const { source, title, href, section, tags, date = "", content, summary } = document;
-    if (!source || !content.trim()) return [];
-    const { count, minutes } = readingStats(content);
+  const updates = getCatalogDocuments(await getAllPosts()).flatMap((document) => {
+    const { source, title, href, section, tags, date = "", content = "", summary } = document;
+    if (!source) return [];
+    const { count, minutes } = document.stats ?? readingStats(content);
     if (!count) return [];
     if (!document.module || !excludeModulesFromWordCount.includes(document.module)) wordCount += count;
     const topic = source === "项目专栏" ? section : tags[0];
@@ -52,4 +53,4 @@ export function getHomeData() {
   };
 }
 
-export type HomeData = ReturnType<typeof getHomeData>;
+export type HomeData = Awaited<ReturnType<typeof getHomeData>>;

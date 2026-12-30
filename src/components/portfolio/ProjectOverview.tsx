@@ -2,7 +2,7 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import type { ProjectArticleMeta, ProjectGroup } from "@/lib/projects";
-import { getAllPosts } from "@/lib/posts";
+import { getFilePosts } from "@/lib/posts";
 import ProjectsAtmosphere from "@/components/atmosphere/ProjectsAtmosphere";
 import Architecture from "./Architecture";
 import FirstArticleLinks from "./FirstArticleLinks";
@@ -47,7 +47,7 @@ function Chapters({ project }: { project: ProjectGroup }) {
 
 export default function ProjectOverview({ project }: { project: ProjectGroup }) {
   const { overview, slug, articles } = project;
-  const essays = getAllPosts().filter((post) => !post.preview && post.projects.includes(slug));
+  const essays = getFilePosts().filter((post) => !post.preview && post.projects.includes(slug));
   return (
     <ProjectsAtmosphere>
       <main className="portfolio page-main site-width" data-scene={project.scene}>

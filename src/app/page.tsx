@@ -1,6 +1,8 @@
 import { Hero } from "@/components/Hero";
 import { getHomeData } from "@/lib/home";
 
-export default function Home() {
-  return <Hero {...getHomeData()} />;
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  return <Hero {...await getHomeData()} />;
 }
